@@ -10,7 +10,7 @@
 
 1. **Fork** this repository to your own GitHub account (button at the top right).
 2. Clone **your fork** in your Ubuntu environment (WSL on Windows, your OrbStack machine on Mac).
-3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission.
+3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission. A word in angle brackets in a command, like `<handle>` or `<id>`, is a placeholder: replace it, brackets included, with your own value.
 4. Answer the questions in [`SUBMISSION.md`](SUBMISSION.md). Where a question asks for output, paste it in a code block. No screenshots needed.
 5. Commit and push. Open the **Actions** tab of your fork (click *I understand my workflows, go ahead and enable them* the first time). The **Lab check** shows what is still missing.
 6. When the check is green, **submit the URL of your fork** in the course platform.
@@ -20,21 +20,17 @@
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
+**In short:** Clippy's database runs on one machine in one data center. You build a PostgreSQL database with a standby copy in a second data center, then you cause a failure on purpose and watch the copy take over.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| nothing yet: you create the database and its network pieces yourself | a private, encrypted, backed-up Multi-AZ database, a failover you caused and measured, and a clean teardown |
+
 ## 🎬 The situation
 
 <p align="center"><img src="assets/gifs/situation.gif?v=d4e48188" width="300" alt="Traffic switching from a failed primary database to its standby"></p>
 
-```text
-GAME DAY - Clippy database                       scenario: "lose a data center"
-Setup    : one PostgreSQL machine, one building, every short link ever created
-Parts 1-2: build the database the way production needs it
-           private, encrypted, backed up, Multi-AZ
-Part 3   : inspect what you built
-Part 4   : pull the plug yourself (a reboot with failover) and measure
-Debrief  : what changed for the app, and what did not
-```
-
-If that one machine dies, or the building loses power, or AWS patches the host, Clippy is down for an unknown time, and a lost disk means every link is lost. **Multi-AZ** keeps a second copy in a second data center and promotes it by itself when the first fails. A game day is a rehearsal: you cause the failure on purpose, while it is cheap and nobody is hurt.
+Every short link lives in one PostgreSQL database on one machine. If that machine or its building fails, Clippy is down, and a lost disk loses every link. **Multi-AZ** keeps a second copy in another data center (an *availability zone*) and switches to it by itself. Today is a **game day**: a rehearsal where you cause the failure while it is cheap and nobody is hurt.
 
 > [!IMPORTANT]
 > **Your mission**
@@ -119,6 +115,8 @@ aws rds describe-db-instances --db-instance-identifier clippy-db-<handle> \
   --query 'DBInstances[0].[DBInstanceStatus,AvailabilityZone,SecondaryAvailabilityZone,MultiAZ,StorageEncrypted,PubliclyAccessible,BackupRetentionPeriod,Endpoint.Address]' --output text
 python3 -c "import socket,sys; print(socket.gethostbyname(sys.argv[1]))" <the endpoint address>
 ```
+
+In the last command, replace `<the endpoint address>` with the last value the first command printed (it ends in `.rds.amazonaws.com`), without the `<` `>`.
 
 Note the zone, the standby zone and the **IP address** behind the endpoint name. The IP is a private address of the VPC: nothing outside can reach it.
 
