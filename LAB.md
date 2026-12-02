@@ -20,6 +20,20 @@ Every short link lives in one PostgreSQL database on one machine. If that machin
 
 ---
 
+## Words you will meet
+
+| Word | In plain words |
+|------|----------------|
+| **RDS** | AWS runs the database server for you (patches, backups, replacements) |
+| **availability zone (AZ)** | one separate data centre of a region |
+| **Multi-AZ** | a **standby** copy in a second AZ, kept in step with the primary at every write. If the primary fails, AWS switches to it |
+| **failover** | that switch. The standby becomes the primary |
+| **endpoint** | the DNS name your app uses to reach the database. It stays the same after a failover |
+| **DB subnet group** | the list of subnets (in at least two AZs) where RDS may place the database |
+| **Secrets Manager** | AWS's safe for secrets such as passwords. RDS can generate the master password and keep it there |
+
+---
+
 ## Part 0 - Set the scene
 
 1. **Fork** this repository, clone it, and create the "app tier" security group that will stand for the servers that call the database:
@@ -69,6 +83,24 @@ Create the instance `clippy-db-<handle>` with the CLI. Every option below is a d
 | tag | `lab = aws-rds-multi-az` and `student = <handle>` |
 
 Find the command with `aws rds create-db-instance help`. Do not put a password in any file.
+
+<details>
+<summary>Show the command with every option</summary>
+
+```bash
+aws rds create-db-instance --db-instance-identifier clippy-db-<handle> \
+  --engine postgres --db-instance-class db.t3.micro \
+  --allocated-storage 20 --storage-type gp3 --storage-encrypted \
+  --multi-az --no-publicly-accessible \
+  --db-subnet-group-name clippy-db-<handle> --vpc-security-group-ids <the clippy-db security group id> \
+  --backup-retention-period 7 \
+  --master-username clippy --manage-master-user-password \
+  --tags Key=lab,Value=aws-rds-multi-az Key=student,Value=<handle>
+```
+
+Each line is one row of the table above. It returns at once with status `creating`; the `wait` command below blocks until it is ready.
+
+</details>
 
 ```bash
 aws rds wait db-instance-available --db-instance-identifier clippy-db-<handle>     # about 15 minutes
