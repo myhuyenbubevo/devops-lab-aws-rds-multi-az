@@ -133,7 +133,7 @@ Each line is one row of the table above. It returns at once with status `creatin
 aws rds wait db-instance-available --db-instance-identifier clippy-db-<handle>     # about 15 minutes
 ```
 
-While you wait, read about what Multi-AZ actually does: it is **synchronous replication** to a standby you cannot connect to, not a read replica.
+While you wait, read about what Multi-AZ actually does: it is **synchronous replication** to a standby you cannot connect to, not a read replica. This is the longest wait of the week, so use it: open the instance in the RDS console and refresh now and then (*Configuration* and *Connectivity* show what you chose), write your answers to the two questions above in `notes.md`, and take a real break. If `aws rds wait` times out on a slow day, just run it again: the database keeps building.
 
 > [!NOTE]
 > **Think** `--manage-master-user-password` created a secret you did not name. Where is it (`aws secretsmanager list-secrets`), and what happens to it when you delete the database? What does it save you compared with a password you invented?
