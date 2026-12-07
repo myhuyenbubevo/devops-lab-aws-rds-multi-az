@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Creates the "app tier" security group that will be allowed to reach your database. Run once: ./setup.sh
 set -u
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then echo "Run this without sudo: ./setup.sh (with sudo, the files it creates belong to root)." >&2; exit 1; fi
 H=$(bash "$(dirname "$0")/.lab/handle.sh") || exit 1
 VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text 2>/dev/null)
 [ "$VPC" != None ] && [ -n "$VPC" ] || { echo "No default VPC found (or no working AWS credentials). This lab uses the default VPC." >&2; exit 1; }

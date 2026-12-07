@@ -65,6 +65,8 @@ Every short link lives in one PostgreSQL database on one machine. If that machin
 ./setup.sh
 ```
 
+Run it **without** `sudo`.
+
 You share this AWS account (and its default VPC) with your classmates, so every name in this lab ends with **your handle**: run `./.lab/handle.sh` to see it. Below it is written `<handle>`; the security group you just made is `clippy-app-<handle>`.
 
 2. In the **RDS console** click *Create database* and walk through every section without finishing it: engine, templates (Production / Dev-Test / Free tier), availability, storage, connectivity, encryption, backup, maintenance. Decide what you would choose and why. Then cancel. You will build it with the CLI next, which makes every choice explicit.
